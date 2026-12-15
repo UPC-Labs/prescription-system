@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon, caps %}
+{% block title %}{{ drug.generic_name }}{% endblock %}
+{% block content %}
+<a class="crumb" href="{{ url_for('drugs.index') }}">{{ icon('arrow-left', 16) }} Drug library</a>
+<header class="page-head">
+  <div>
+    <h1>{{ drug.generic_name }}</h1>
+    <p class="sub">{{ drug.drug_class }}, {{ drug.category }}{% if drug.notes %}. {{ drug.notes }}.{% endif %}</p>
+  </div>
+</header>
+
+<div class="detail-grid detail-grid--even">
+  <section class="sheet" aria-labelledby="brands-title">
+    <div class="sheet-head"><h2 id="brands-title">Brand names</h2><p class="muted">{{ brands|length }}</p></div>
+    {% if brands %}
+    <ul class="plain-list">
+      {% for b in brands %}
+      <li>
+        <strong>{{ b.brand_name }}</strong>
+        {% if b.ingredient_count > 1 %}<span class="muted">combination: {{ b.ingredients }}</span>{% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}<div class="sheet-body"><p class="muted">No brand names in the library yet.</p></div>{% endif %}
+  </section>
+
+  <section class="sheet" aria-labelledby="allergy-title">
+    <div class="sheet-head"><h2 id="allergy-title">Allergy rules</h2></div>
+    {% if allergy_rules %}
+    <ul class="plain-list">
+      {% for r in allergy_rules %}
+      <li>
+        <span><strong>{{ r.term }}</strong> <span class="muted">flags this drug</span></span>
+        {{ caps('major' if r.level == 'high' else 'moderate', 'High' if r.level == 'high' else 'Advisory') }}
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}<div class="sheet-body"><p class="muted">No allergy term flags this drug yet.</p></div>{% endif %}
+  </section>
+</div>
+
+<section class="sheet" aria-labelledby="int-title">
+  <div class="sheet-head">
+    <h2 id="int-title">Interactions</h2>
+    <p class="muted">{{ interactions|length }} in the library</p>
+  </div>
+  {% if interactions %}
+  <ul class="interaction-list">
+    {% for i in interactions %}
+    <li>
+      <div class="interaction-top">
+        <a class="row-link" href="{{ url_for('drugs.detail', drug_id=i.other_id) }}">{{ i.other_name }}</a>
+        {{ caps(i.severity) }}
+      </div>
+      <p>{{ i.description }}</p>
+    </li>
+    {% endfor %}
+  </ul>
+  <p class="sheet-body note">{{ interactions[0].source }}. This starter set covers common pairs only. Import the full DDInter data in Module 7.</p>
+  {% else %}
+  <div class="sheet-body"><p class="muted">No interactions in the library for this drug. That does not mean none exist.</p></div>
+  {% endif %}
+</section>
+{% endblock %}

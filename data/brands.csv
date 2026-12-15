@@ -1,0 +1,107 @@
+brand_name,ingredients
+Glycomet,metformin
+Glycomet-GP,metformin+glimepiride
+Glyciphage,metformin
+Amaryl,glimepiride
+Amaryl M,glimepiride+metformin
+Glimestar,glimepiride
+Glimestar-M,glimepiride+metformin
+Diamicron,gliclazide
+Reclide,gliclazide
+Daonil,glibenclamide
+Glucotrol,glipizide
+Novonorm,repaglinide
+Januvia,sitagliptin
+Janumet,sitagliptin+metformin
+Galvus,vildagliptin
+Galvus Met,vildagliptin+metformin
+Trajenta,linagliptin
+Trajenta Duo,linagliptin+metformin
+Onglyza,saxagliptin
+Nesina,alogliptin
+Jardiance,empagliflozin
+Synjardy,empagliflozin+metformin
+Glyxambi,empagliflozin+linagliptin
+Forxiga,dapagliflozin
+Xigduo XR,dapagliflozin+metformin
+Invokana,canagliflozin
+Actos,pioglitazone
+Glucobay,acarbose
+Ozempic,semaglutide
+Rybelsus,semaglutide
+Victoza,liraglutide
+Trulicity,dulaglutide
+Lantus,insulin glargine
+Toujeo,insulin glargine
+Tresiba,insulin degludec
+Levemir,insulin detemir
+NovoRapid,insulin aspart
+Humalog,insulin lispro
+Actrapid,insulin human (regular)
+Humulin R,insulin human (regular)
+Insulatard,insulin isophane (NPH)
+Humulin N,insulin isophane (NPH)
+Mixtard,insulin human (regular)+insulin isophane (NPH)
+Lipitor,atorvastatin
+Atorva,atorvastatin
+Storvas,atorvastatin
+Crestor,rosuvastatin
+Rosuvas,rosuvastatin
+Zocor,simvastatin
+Zetia,ezetimibe
+Tricor,fenofibrate
+Ecosprin,aspirin
+Ecosprin AV,aspirin+atorvastatin
+Disprin,aspirin
+Plavix,clopidogrel
+Clopitab,clopidogrel
+Coumadin,warfarin
+Cardace,ramipril
+Envas,enalapril
+Zestril,lisinopril
+Coversyl,perindopril
+Telma,telmisartan
+Telma-H,telmisartan+hydrochlorothiazide
+Telma-AM,telmisartan+amlodipine
+Losar,losartan
+Losar-H,losartan+hydrochlorothiazide
+Cozaar,losartan
+Olmezest,olmesartan
+Diovan,valsartan
+Amlong,amlodipine
+Stamlo,amlodipine
+Norvasc,amlodipine
+Concor,bisoprolol
+Metolar,metoprolol
+Betaloc,metoprolol
+Tenormin,atenolol
+Cardivas,carvedilol
+Natrilix,indapamide
+Lasix,furosemide
+Aldactone,spironolactone
+Amoxil,amoxicillin
+Mox,amoxicillin
+Augmentin,amoxicillin+clavulanic acid
+Taxim-O,cefixime
+Zocef,cefuroxime
+Azithral,azithromycin
+Zithromax,azithromycin
+Klacid,clarithromycin
+Ciplox,ciprofloxacin
+Tavanic,levofloxacin
+Septran,sulfamethoxazole+trimethoprim
+Bactrim,sulfamethoxazole+trimethoprim
+Dolo,paracetamol
+Crocin,paracetamol
+Brufen,ibuprofen
+Combiflam,ibuprofen+paracetamol
+Voveran,diclofenac
+Pantop,pantoprazole
+Omez,omeprazole
+Thyronorm,levothyroxine
+Eltroxin,levothyroxine
+Lyrica,pregabalin
+Neurontin,gabapentin
+Methycobal,methylcobalamin
+Zyrtec,cetirizine
+Okacet,cetirizine

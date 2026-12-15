@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon %}
+{% block title %}Sign in{% endblock %}
+{% block body %}
+<div class="login">
+  <section class="login-hero" aria-labelledby="hero-title">
+    <p class="wordmark">{{ app_name }}</p>
+    <h1 id="hero-title">Check every prescription before it is dispensed.</h1>
+    <p class="lede">Decision support for doctors and pharmacists managing type 2 diabetes. The doctor always makes the final decision.</p>
+
+    <figure class="slip" aria-label="Example: two prescription lines and what the system notices">
+      <div class="slip-paper">
+        <span class="rx" aria-hidden="true">Rx</span>
+        <p class="slip-line">Tab Glycomet 500 mg, 1-0-1, 30 days</p>
+        <p class="slip-line">Tab Amaryl M 1 mg, 1-0-0, 30 days</p>
+      </div>
+      <ul class="slip-read">
+        <li><strong>Glycomet</strong> contains metformin</li>
+        <li><strong>Amaryl M</strong> contains glimepiride and metformin</li>
+      </ul>
+      <p class="slip-alert"><span class="caps caps--moderate">Duplicate ingredient</span> Metformin appears in two medicines.</p>
+    </figure>
+  </section>
+
+  <section class="login-panel">
+    <div class="login-form">
+      <h2>Sign in</h2>
+      {% for category, message in get_flashed_messages(with_categories=true) %}
+      <div class="notice notice--{{ category }}" role="status">{{ message }}</div>
+      {% endfor %}
+      <form method="post" novalidate>
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <input type="hidden" name="next" value="{{ request.args.get('next', '') }}">
+        <div class="field">
+          <label for="username">Username</label>
+          <div class="input"><input id="username" name="username" type="text" value="{{ username }}" autocomplete="username" autofocus required></div>
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <div class="input"><input id="password" name="password" type="password" autocomplete="current-password" required></div>
+        </div>
+        <button class="btn btn--primary btn--block" type="submit">Sign in</button>
+      </form>
+
+      {% if config.DEMO_HINT %}
+      <aside class="demo-hint">
+        <p><strong>Demo accounts</strong> exist after you run <code>flask --app run setup</code>.</p>
+        <dl>
+          <dt>Doctor</dt><dd>doctor / doctor123</dd>
+          <dt>Pharmacist</dt><dd>pharmacist / pharmacist123</dd>
+        </dl>
+      </aside>
+      {% endif %}
+    </div>
+  </section>
+</div>
+{% endblock %}

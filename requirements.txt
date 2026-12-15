@@ -1,0 +1,9 @@
+Flask>=3.0
+rapidfuzz>=3.0
+pytest>=8.0
+
+# Added in later modules (not needed yet):
+# opencv-python     Module 4  image preprocessing
+# easyocr           Module 4  OCR (pulls in PyTorch; CPU build is fine)
+# reportlab         Module 10 PDF reports
+# scikit-learn      Module 11 optional ML component

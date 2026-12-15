@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon, caps %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <h1>{{ greeting }}, {{ g.user.full_name }}</h1>
+    <p class="sub">
+      {% if g.user.role == 'doctor' %}Add patients and keep their history, labs and allergies up to date.
+      {% else %}Review patient records before dispensing. Prescription upload arrives in Module 4.{% endif %}
+    </p>
+  </div>
+  {% if g.user.role == 'doctor' %}
+  <a class="btn btn--primary" href="{{ url_for('patients.create') }}">{{ icon('plus', 16) }} Add patient</a>
+  {% endif %}
+</header>
+
+<section class="sheet" aria-labelledby="wf-title">
+  <div class="sheet-head">
+    <h2 id="wf-title">Prescription workflow</h2>
+    <p class="muted">{{ available }} of {{ steps|length }} steps available. Upload and OCR is next.</p>
+  </div>
+  <ol class="blister">
+    {% for s in steps %}
+    <li class="pocket pocket--{{ s.status }}" style="--i: {{ loop.index0 }}">
+      <span class="cell">{% if s.status == 'available' %}{{ icon('check', 20) }}{% else %}{{ loop.index }}{% endif %}</span>
+      <span class="pocket-title">{{ s.title }}</span>
+      <span class="pocket-sub">{{ s.blurb }}</span>
+      <span class="pocket-mod">{{ s.module }}<span class="visually-hidden">, {{ status_label[s.status] }}</span></span>
+    </li>
+    {% endfor %}
+  </ol>
+</section>
+
+<dl class="figures">
+  <div><dt>Patients</dt><dd class="num">{{ figures.patients }}</dd></div>
+  <div><dt>Drugs</dt><dd class="num">{{ figures.drugs }}</dd></div>
+  <div><dt>Brand names</dt><dd class="num">{{ figures.brands }}</dd></div>
+  <div><dt>Known interactions</dt><dd class="num">{{ figures.interactions }}</dd></div>
+</dl>
+
+<div class="split">
+  <section class="sheet" aria-labelledby="recent-title">
+    <div class="sheet-head">
+      <h2 id="recent-title">Recent patients</h2>
+      <a href="{{ url_for('patients.index') }}">All patients</a>
+    </div>
+    {% if recent %}
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>Patient</th><th>Age, sex</th><th class="r">HbA1c %</th><th class="r">eGFR</th></tr></thead>
+        <tbody>
+          {% for p in recent %}
+          <tr>
+            <td><a class="row-link" href="{{ url_for('patients.detail', patient_id=p.id) }}">{{ p.name }}</a><span class="code">{{ p.code }}</span></td>
+            <td>{{ p.age }}, {{ p.sex }}</td>
+            <td class="r num">{{ p.hba1c|num }}</td>
+            <td class="r num">{{ p.egfr|num }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="sheet-body">
+      <p class="muted">No patients yet.{% if g.user.role == 'doctor' %} Add the first patient to start an analysis.{% else %} A doctor needs to add patients first.{% endif %}</p>
+    </div>
+    {% endif %}
+  </section>
+
+  <section class="sheet" aria-labelledby="matcher-title">
+    <div class="sheet-head">
+      <h2 id="matcher-title">Try the name matcher</h2>
+    </div>
+    <div class="sheet-body">
+      <p class="muted">Type a medicine the way it appears on a prescription. Spelling mistakes are fine.</p>
+      <div class="matcher" data-matcher data-endpoint="{{ url_for('drugs.match') }}">
+        <label for="matcher-q" class="visually-hidden">Medicine name</label>
+        <div class="input"><input id="matcher-q" type="search" placeholder="Glycomt 500 or Amaryl M" autocomplete="off" spellcheck="false"></div>
+        <ul class="matches" aria-live="polite"></ul>
+      </div>
+    </div>
+  </section>
+</div>
+{% endblock %}

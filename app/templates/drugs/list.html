@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon, caps %}
+{% block title %}Drug library{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <h1>Drug library</h1>
+    <p class="sub">{{ drugs|length }} drug{{ '' if drugs|length == 1 else 's' }}{% if q or category %} match your filters{% endif %}. Brand names are linked to their active ingredients.</p>
+  </div>
+</header>
+
+<section class="sheet" aria-labelledby="matcher-title">
+  <div class="sheet-head">
+    <h2 id="matcher-title">Name matcher</h2>
+    <p class="muted">The same matching the prescription steps will use.</p>
+  </div>
+  <div class="sheet-body">
+    <div class="matcher" data-matcher data-endpoint="{{ url_for('drugs.match') }}">
+      <label for="matcher-q">Medicine name as written on a prescription</label>
+      <div class="input"><input id="matcher-q" type="search" placeholder="Glycomt 500, Amaryl M 1mg, glimepride" autocomplete="off" spellcheck="false"></div>
+      <ul class="matches" aria-live="polite"></ul>
+    </div>
+  </div>
+</section>
+
+<form class="toolbar" method="get" role="search">
+  <label for="q" class="visually-hidden">Search the library</label>
+  <div class="input input--search">
+    {{ icon('search', 16) }}
+    <input id="q" name="q" type="search" value="{{ q }}" placeholder="Search by generic name, class or brand" autocomplete="off">
+  </div>
+  <label for="category" class="visually-hidden">Category</label>
+  <div class="input"><select id="category" name="category">
+    <option value="">All categories</option>
+    {% for c in categories %}<option value="{{ c }}"{% if c == category %} selected{% endif %}>{{ c|capitalize }}</option>{% endfor %}
+  </select></div>
+  <button class="btn" type="submit">Filter</button>
+</form>
+
+{% if drugs %}
+<section class="sheet">
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th>Generic name</th><th>Class</th><th>Category</th><th class="r">Brands</th><th class="r">Interactions</th></tr></thead>
+      <tbody>
+        {% for d in drugs %}
+        <tr>
+          <td><a class="row-link" href="{{ url_for('drugs.detail', drug_id=d.id) }}">{{ d.generic_name }}</a></td>
+          <td>{{ d.drug_class }}</td>
+          <td>{{ d.category|capitalize }}</td>
+          <td class="r num">{{ d.brand_count }}</td>
+          <td class="r num">{{ d.interaction_count }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% else %}
+<div class="empty">
+  <h2>No drugs match</h2>
+  <p class="muted">Try a shorter search, or clear the category.</p>
+  <p><a class="btn" href="{{ url_for('drugs.index') }}">Clear filters</a></p>
+</div>
+{% endif %}
+{% endblock %}

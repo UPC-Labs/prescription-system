@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon, caps %}
+{% block title %}Patients{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <h1>Patients</h1>
+    <p class="sub">{{ patients|length }} {{ 'match' if q else 'record' }}{{ '' if patients|length == 1 else ('es' if q else 's') }}{% if q %} for "{{ q }}"{% endif %}</p>
+  </div>
+  {% if g.user.role == 'doctor' %}
+  <a class="btn btn--primary" href="{{ url_for('patients.create') }}">{{ icon('plus', 16) }} Add patient</a>
+  {% endif %}
+</header>
+
+<form class="toolbar" method="get" role="search">
+  <label for="table-filter" class="visually-hidden">Search patients</label>
+  <div class="input input--search">
+    {{ icon('search', 16) }}
+    <input id="table-filter" name="q" type="search" value="{{ q }}" placeholder="Search by name or code" autocomplete="off">
+  </div>
+  <button class="btn" type="submit">Search</button>
+</form>
+
+{% if patients %}
+<section class="sheet">
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr><th>Patient</th><th>Age, sex</th><th class="r">HbA1c %</th><th class="r">eGFR</th><th>Conditions</th><th>Allergies</th></tr>
+      </thead>
+      <tbody>
+        {% for p in patients %}
+        <tr data-filter-row>
+          <td><a class="row-link" href="{{ url_for('patients.detail', patient_id=p.id) }}">{{ p.name }}</a><span class="code">{{ p.code }}</span></td>
+          <td>{{ p.age }}, {{ p.sex }}</td>
+          <td class="r num">{{ p.hba1c|num }}</td>
+          <td class="r num">{{ p.egfr|num }}</td>
+          <td>{% if p.conditions %}<span class="tags">{% for c in p.conditions %}<span class="tag">{{ c }}</span>{% endfor %}</span>{% else %}<span class="muted">None recorded</span>{% endif %}</td>
+          <td>{% if p.allergy_count %}{{ caps('major', p.allergy_count ~ (' allergy' if p.allergy_count == 1 else ' allergies')) }}{% else %}<span class="muted">None recorded</span>{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p id="filter-empty" class="sheet-body muted" hidden>Nothing on this list matches. Press Enter to search every record.</p>
+</section>
+{% else %}
+<div class="empty">
+  <h2>{{ 'No patients match that search' if q else 'No patients yet' }}</h2>
+  {% if q %}
+  <p class="muted">Check the spelling, or search by the patient code, such as P-0001.</p>
+  <p><a class="btn" href="{{ url_for('patients.index') }}">Clear search</a></p>
+  {% elif g.user.role == 'doctor' %}
+  <p class="muted">Add the first patient to start an analysis.</p>
+  <p><a class="btn btn--primary" href="{{ url_for('patients.create') }}">{{ icon('plus', 16) }} Add patient</a></p>
+  {% else %}
+  <p class="muted">A doctor needs to add patients before you can review them.</p>
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}

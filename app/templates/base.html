@@ -1,0 +1,56 @@
+{% from "_macros.html" import icon %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{% endblock %} - {{ app_name }}</title>
+  <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+</head>
+<body>
+{% block body %}
+<a class="skip" href="#main">Skip to content</a>
+<div class="app{% if not g.user %} app--bare{% endif %}">
+  {% if g.user %}
+  <aside class="rail">
+    <a class="brand" href="{{ url_for('main.index') }}" aria-label="{{ app_name }} home">
+      <svg class="brand-mark" viewBox="0 0 32 32" width="30" height="30" aria-hidden="true">
+        <rect width="32" height="32" rx="8" fill="currentColor"/>
+        <g transform="rotate(-45 16 16)"><rect x="5" y="11" width="22" height="10" rx="5" fill="#fff"/><path d="M16 11h6a5 5 0 0 1 0 10h-6z" fill="currentColor" opacity=".28"/></g>
+      </svg>
+      <span>{{ app_name }}</span>
+    </a>
+    <nav class="nav" aria-label="Main">
+      <a href="{{ url_for('main.index') }}"{% if request.blueprint == 'main' %} aria-current="page"{% endif %}>{{ icon('home') }} Dashboard</a>
+      <a href="{{ url_for('patients.index') }}"{% if request.blueprint == 'patients' %} aria-current="page"{% endif %}>{{ icon('users') }} Patients</a>
+      <a href="{{ url_for('drugs.index') }}"{% if request.blueprint == 'drugs' %} aria-current="page"{% endif %}>{{ icon('pill') }} Drug library</a>
+    </nav>
+    <div class="who">
+      <div>
+        <div class="who-name">{{ g.user.full_name }}</div>
+        <span class="caps caps--role">{{ g.user.role|capitalize }}</span>
+      </div>
+      <form method="post" action="{{ url_for('auth.logout') }}">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <button class="btn btn--ghost btn--sm" type="submit">{{ icon('log-out', 16) }} Sign out</button>
+      </form>
+    </div>
+  </aside>
+  {% endif %}
+  <div class="stage">
+    <main id="main" class="page">
+      {% for category, message in get_flashed_messages(with_categories=true) %}
+      <div class="notice notice--{{ category }}" role="status"{% if category == 'success' %} data-autohide{% endif %}>{{ message }}</div>
+      {% endfor %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</div>
+{% endblock %}
+<script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+</body>
+</html>

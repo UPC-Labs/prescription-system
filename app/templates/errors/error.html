@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="empty">
+  <p class="empty-code">{{ code }}</p>
+  <h1>{{ title }}</h1>
+  <p class="muted">{{ message }}</p>
+  <p><a class="btn btn--primary" href="{{ url_for('main.index') if g.user else url_for('auth.login') }}">{{ 'Back to dashboard' if g.user else 'Go to sign in' }}</a></p>
+</div>
+{% endblock %}

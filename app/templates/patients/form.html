@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon, field %}
+{% block title %}{{ 'Edit patient' if editing else 'Add patient' }}{% endblock %}
+{% block content %}
+<a class="crumb" href="{{ url_for('patients.detail', patient_id=patient.id) if editing else url_for('patients.index') }}">{{ icon('arrow-left', 16) }} {{ 'Back to ' ~ patient.name if editing else 'All patients' }}</a>
+<header class="page-head">
+  <div>
+    <h1>{{ 'Edit patient' if editing else 'Add patient' }}</h1>
+    <p class="sub">Only the name and age are required. Leave a value empty if it is not available; later steps will say what is missing.</p>
+  </div>
+</header>
+
+{% if errors %}
+<div class="notice notice--error" role="alert">Some values need attention. Check the fields marked below.</div>
+{% endif %}
+
+<form method="post" novalidate>
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+
+  <section class="sheet">
+    <div class="sheet-head"><h2>Patient</h2></div>
+    <div class="sheet-body form-grid">
+      {{ field('name', 'Name or alias', values, errors, hint='This prototype is for demonstration with synthetic data. Do not enter real patient details.', attrs='autocomplete="off" maxlength="120"') }}
+      {{ field('age', 'Age', values, errors, unit='years', attrs='inputmode="numeric" autocomplete="off"') }}
+      <div class="field{% if errors.get('sex') %} has-error{% endif %}">
+        <label for="f-sex">Sex</label>
+        <div class="input">
+          <select id="f-sex" name="sex"{% if errors.get('sex') %} aria-invalid="true" aria-describedby="e-sex"{% endif %}>
+            <option value="">Choose</option>
+            <option value="M"{% if values.get('sex') == 'M' %} selected{% endif %}>Male</option>
+            <option value="F"{% if values.get('sex') == 'F' %} selected{% endif %}>Female</option>
+            <option value="O"{% if values.get('sex') == 'O' %} selected{% endif %}>Other</option>
+          </select>
+        </div>
+        {% if errors.get('sex') %}<p class="error" id="e-sex">{{ errors['sex'] }}</p>{% endif %}
+      </div>
+    </div>
+  </section>
+
+  <section class="sheet">
+    <div class="sheet-head">
+      <h2>Measurements</h2>
+      <p class="muted" id="bmi-line" aria-live="polite"></p>
+    </div>
+    <div class="sheet-body form-grid">
+      {{ field('hba1c', 'HbA1c', values, errors, unit='%', attrs='inputmode="decimal" autocomplete="off"') }}
+      {{ field('egfr', 'eGFR', values, errors, unit='mL/min/1.73 m²', attrs='inputmode="decimal" autocomplete="off"') }}
+      {{ field('bp_systolic', 'Systolic pressure', values, errors, unit='mmHg', attrs='inputmode="numeric" autocomplete="off"') }}
+      {{ field('bp_diastolic', 'Diastolic pressure', values, errors, unit='mmHg', attrs='inputmode="numeric" autocomplete="off"') }}
+      {{ field('weight_kg', 'Weight', values, errors, unit='kg', attrs='inputmode="decimal" autocomplete="off"') }}
+      {{ field('height_cm', 'Height', values, errors, unit='cm', attrs='inputmode="decimal" autocomplete="off"') }}
+      {{ field('diabetes_duration_years', 'Diabetes duration', values, errors, unit='years', attrs='inputmode="decimal" autocomplete="off"') }}
+    </div>
+  </section>
+
+  <section class="sheet">
+    <div class="sheet-head"><h2>Conditions</h2><p class="muted">Select every condition that applies.</p></div>
+    <div class="sheet-body">
+      <div class="checks">
+        {% for key, label in [('heart_failure', 'Heart failure'), ('ascvd', 'Atherosclerotic cardiovascular disease'), ('ckd', 'Chronic kidney disease'), ('hypertension', 'Hypertension'), ('dyslipidemia', 'Dyslipidemia')] %}
+        <label class="check"><input type="checkbox" name="{{ key }}"{% if values.get(key) and values.get(key) != '0' %} checked{% endif %}><span>{{ label }}</span></label>
+        {% endfor %}
+      </div>
+      {% if editing %}<p class="hint">Allergies are managed on the patient page.</p>{% else %}<p class="hint">You can add allergies on the patient page after saving.</p>{% endif %}
+    </div>
+  </section>
+
+  <section class="sheet">
+    <div class="sheet-head"><h2>Notes</h2></div>
+    <div class="sheet-body">
+      <div class="field{% if errors.get('notes') %} has-error{% endif %}">
+        <label for="f-notes" class="visually-hidden">Notes</label>
+        <div class="input"><textarea id="f-notes" name="notes" rows="3" maxlength="1000">{{ values.get('notes') or '' }}</textarea></div>
+        {% if errors.get('notes') %}<p class="error">{{ errors['notes'] }}</p>{% endif %}
+      </div>
+    </div>
+  </section>
+
+  <div class="form-actions">
+    <button class="btn btn--primary" type="submit">{{ 'Save changes' if editing else 'Save patient' }}</button>
+    <a class="btn btn--ghost" href="{{ url_for('patients.detail', patient_id=patient.id) if editing else url_for('patients.index') }}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

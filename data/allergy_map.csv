@@ -1,0 +1,18 @@
+term,match_type,match_value,level,note
+penicillin|penicillins|pencillin,class,Penicillin,high,Penicillin-class antibiotics such as amoxicillin and ampicillin
+penicillin|penicillins|pencillin,class,Cephalosporin,advisory,Cross-reaction with cephalosporins is uncommon; clinician review advised
+cephalosporin|cephalosporins,class,Cephalosporin,high,
+sulfa|sulpha|sulfonamide|sulfonamides|sulfa drugs,class,Sulfonamide antibiotic,high,Sulfonamide antibiotics such as co-trimoxazole
+sulfa|sulpha|sulfonamide|sulfonamides|sulfa drugs,class,Sulfonylurea,advisory,Sulfonylureas contain a sulfonamide group; cross-reaction with sulfonamide-antibiotic allergy is considered unlikely; clinician review advised
+sulfa|sulpha|sulfonamide|sulfonamides|sulfa drugs,class,Loop diuretic,advisory,Furosemide contains a sulfonamide group; clinician review advised
+sulfa|sulpha|sulfonamide|sulfonamides|sulfa drugs,class,Thiazide/thiazide-like diuretic,advisory,Contains a sulfonamide group; clinician review advised
+aspirin|acetylsalicylic acid,generic,aspirin,high,
+aspirin|acetylsalicylic acid,class,NSAID,advisory,Aspirin-sensitive patients may react to other NSAIDs; clinician review advised
+nsaid|nsaids|anti-inflammatory,class,NSAID,high,
+nsaid|nsaids|anti-inflammatory,generic,aspirin,advisory,Aspirin is also an NSAID; clinician review advised
+paracetamol|acetaminophen,generic,paracetamol,high,
+macrolide|macrolides,class,Macrolide,high,
+fluoroquinolone|fluoroquinolones|quinolone|quinolones,class,Fluoroquinolone,high,
+tetracycline|tetracyclines,class,Tetracycline,high,
+statin|statins,class,Statin,high,
+ace inhibitor|ace inhibitors|ace-inhibitor,class,ACE inhibitor,high,Check the type of reaction; clinician review advised

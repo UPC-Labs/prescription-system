@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon, caps %}
+{% block title %}{{ p.name }}{% endblock %}
+
+{% macro reading(label, value, unit='') -%}
+<div class="kv-row{% if value is none %} missing{% endif %}">
+  <dt>{{ label }}</dt>
+  <dd>{% if value is none %}<span class="val">Not recorded</span>{% else %}<span class="val">{{ value }}</span>{% if unit %}<span class="u">{{ unit }}</span>{% endif %}{% endif %}</dd>
+</div>
+{%- endmacro %}
+
+{% block content %}
+<a class="crumb" href="{{ url_for('patients.index') }}">{{ icon('arrow-left', 16) }} All patients</a>
+<header class="page-head">
+  <div>
+    <h1>{{ p.name }}</h1>
+    <p class="sub"><span class="code code--inline">{{ p.code }}</span> {{ p.age }} years, {{ {'M': 'male', 'F': 'female', 'O': 'other'}[p.sex] }}</p>
+  </div>
+  {% if g.user.role == 'doctor' %}
+  <a class="btn" href="{{ url_for('patients.edit', patient_id=p.id) }}">{{ icon('pencil', 16) }} Edit</a>
+  {% endif %}
+</header>
+
+<div class="detail-grid">
+  <div class="detail-main">
+    <section class="sheet" aria-labelledby="vals-title">
+      <div class="sheet-head"><h2 id="vals-title">Clinical values</h2></div>
+      <dl class="kv">
+        {{ reading('HbA1c', p.hba1c|num if p.hba1c is not none else none, '%') }}
+        {{ reading('eGFR', p.egfr|num if p.egfr is not none else none, 'mL/min/1.73 m²') }}
+        {{ reading('Blood pressure', (p.bp_systolic ~ '/' ~ p.bp_diastolic) if p.bp_systolic is not none else none, 'mmHg') }}
+        {{ reading('Weight', p.weight_kg|num if p.weight_kg is not none else none, 'kg') }}
+        {{ reading('Height', p.height_cm|num if p.height_cm is not none else none, 'cm') }}
+        {{ reading('BMI', bmi|num if bmi is not none else none, 'kg/m² (calculated)') }}
+        {{ reading('Diabetes duration', p.diabetes_duration_years|num if p.diabetes_duration_years is not none else none, 'years') }}
+      </dl>
+    </section>
+
+    <section class="sheet" aria-labelledby="cond-title">
+      <div class="sheet-head"><h2 id="cond-title">Conditions</h2></div>
+      <div class="sheet-body">
+        {% if conditions %}<span class="tags">{% for c in conditions %}<span class="tag">{{ c }}</span>{% endfor %}</span>
+        {% else %}<p class="muted">No conditions recorded.</p>{% endif %}
+      </div>
+    </section>
+
+    <section class="sheet" id="allergies" aria-labelledby="all-title">
+      <div class="sheet-head">
+        <h2 id="all-title">Allergies</h2>
+        <p class="muted">Used to flag prescribed medicines in the safety check.</p>
+      </div>
+      {% if allergies %}
+      <ul class="allergy-list">
+        {% for a in allergies %}
+        <li class="allergy">
+          <div class="allergy-main">
+            <strong>{{ a.allergen }}</strong>{% if a.reaction %}<span class="muted"> reaction: {{ a.reaction }}</span>{% endif %}
+            <div class="allergy-rules">
+              {% if a.rules %}
+                <span class="muted">Flags:</span>
+                {% for r in a.rules %}
+                <span class="caps caps--{{ 'major' if r.level == 'high' else 'moderate' }}" {% if r.note %}title="{{ r.note }}"{% endif %}>{{ r.match_value }}{% if r.match_type == 'class' %} class{% endif %}{% if r.level == 'advisory' %}, advisory{% endif %}</span>
+                {% endfor %}
+              {% else %}
+                {{ caps('neutral', 'Not recognised') }}
+                <span class="muted">No medicines will be flagged. Check the spelling, or use a drug class such as penicillin.</span>
+              {% endif %}
+            </div>
+          </div>
+          {% if g.user.role == 'doctor' %}
+          <form method="post" action="{{ url_for('patients.delete_allergy', patient_id=p.id, allergy_id=a.id) }}">
+            <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+            <button class="btn btn--ghost btn--sm btn--danger" type="submit" aria-label="Remove allergy {{ a.allergen }}">{{ icon('trash', 16) }} Remove</button>
+          </form>
+          {% endif %}
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <div class="sheet-body"><p class="muted">No allergies recorded.</p></div>
+      {% endif %}
+
+      {% if g.user.role == 'doctor' %}
+      <form class="allergy-form" method="post" action="{{ url_for('patients.add_allergy', patient_id=p.id) }}">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <div class="field">
+          <label for="allergen">Allergic to</label>
+          <div class="input"><input id="allergen" name="allergen" type="text" list="allergen-terms" maxlength="60" placeholder="e.g. penicillin" autocomplete="off" required></div>
+          <datalist id="allergen-terms">{% for t in known_terms %}<option value="{{ t }}">{% endfor %}</datalist>
+        </div>
+        <div class="field">
+          <label for="reaction">Reaction (optional)</label>
+          <div class="input"><input id="reaction" name="reaction" type="text" maxlength="120" placeholder="Rash" autocomplete="off"></div>
+        </div>
+        <button class="btn" type="submit">{{ icon('plus', 16) }} Add allergy</button>
+      </form>
+      {% endif %}
+    </section>
+
+    {% if p.notes %}
+    <section class="sheet">
+      <div class="sheet-head"><h2>Notes</h2></div>
+      <div class="sheet-body"><p class="notes">{{ p.notes }}</p></div>
+    </section>
+    {% endif %}
+  </div>
+
+  <aside class="detail-side">
+    <section class="sheet" aria-labelledby="next-title">
+      <div class="sheet-head"><h2 id="next-title">Next for this patient</h2></div>
+      <ul class="roadmap">
+        <li>
+          <div><strong>Upload a prescription</strong><p class="muted">Read a prescription image and check it against the allergies above.</p></div>
+          <div class="road-act">{{ caps('neutral', 'Module 4') }}<button class="btn btn--sm" disabled>{{ icon('lock', 14) }} Upload</button></div>
+        </li>
+        <li>
+          <div><strong>Get treatment suggestions</strong><p class="muted">Guideline-based options for the doctor, using the values on this page.</p></div>
+          <div class="road-act">{{ caps('neutral', 'Module 8') }}<button class="btn btn--sm" disabled>{{ icon('lock', 14) }} Suggest</button></div>
+        </li>
+      </ul>
+    </section>
+
+    <section class="sheet">
+      <div class="sheet-head"><h2>Record</h2></div>
+      <dl class="kv kv--compact">
+        <div class="kv-row"><dt>Added by</dt><dd>{{ p.created_by_name or 'Unknown' }}</dd></div>
+        <div class="kv-row"><dt>Added on</dt><dd class="num">{{ p.created_at[:10] }}</dd></div>
+        <div class="kv-row"><dt>Last changed</dt><dd class="num">{{ p.updated_at[:10] }}</dd></div>
+      </dl>
+    </section>
+  </aside>
+</div>
+{% endblock %}
