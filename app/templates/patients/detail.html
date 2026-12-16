@@ -97,6 +97,32 @@
       {% endif %}
     </section>
 
+    <section class="sheet" id="prescriptions" aria-labelledby="rx-title">
+      <div class="sheet-head">
+        <h2 id="rx-title">Prescriptions</h2>
+        <a href="{{ url_for('prescriptions.upload', patient_id=p.id) }}">Upload a prescription</a>
+      </div>
+      {% if prescriptions %}
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>File</th><th>Uploaded</th><th class="r">Medicines</th><th>Status</th></tr></thead>
+          <tbody>
+            {% for r in prescriptions %}
+            <tr>
+              <td><a class="row-link" href="{{ url_for('prescriptions.view', rx_id=r.id) }}">{{ r.original_name }}</a></td>
+              <td class="num">{{ r.uploaded_at[:16] }}</td>
+              <td class="r num">{{ r.item_count }}</td>
+              <td>{% if r.status == 'read' %}{{ caps('minor', 'Read, to check') }}{% elif r.status == 'failed' %}{{ caps('major', 'Not read') }}{% elif r.status == 'verified' %}{{ caps('good', 'Verified') }}{% else %}{{ caps('neutral', 'Uploaded') }}{% endif %}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="sheet-body"><p class="muted">No prescriptions uploaded yet.</p></div>
+      {% endif %}
+    </section>
+
     {% if p.notes %}
     <section class="sheet">
       <div class="sheet-head"><h2>Notes</h2></div>
@@ -111,7 +137,7 @@
       <ul class="roadmap">
         <li>
           <div><strong>Upload a prescription</strong><p class="muted">Read a prescription image and check it against the allergies above.</p></div>
-          <div class="road-act">{{ caps('neutral', 'Module 4') }}<button class="btn btn--sm" disabled>{{ icon('lock', 14) }} Upload</button></div>
+          <div class="road-act">{{ caps('good', 'Available') }}<a class="btn btn--sm" href="{{ url_for('prescriptions.upload', patient_id=p.id) }}">{{ icon('upload', 14) }} Upload</a></div>
         </li>
         <li>
           <div><strong>Get treatment suggestions</strong><p class="muted">Guideline-based options for the doctor, using the values on this page.</p></div>

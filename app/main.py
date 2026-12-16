@@ -1,3 +1,6 @@
+import utils.http_session
+import utils.transport
+import utils.session
 from datetime import datetime
 
 from flask import Blueprint, render_template
@@ -12,8 +15,8 @@ WORKFLOW = (
     {"title": "Patient data", "blurb": "History, labs and allergies", "module": "Module 3", "status": "available"},
     {"title": "Suggestions", "blurb": "Guideline options for the doctor", "module": "Module 8", "status": "planned"},
     {"title": "Prescription", "blurb": "Doctor writes the final one", "module": "Module 8", "status": "planned"},
-    {"title": "Upload and OCR", "blurb": "Read the prescription image", "module": "Module 4", "status": "next"},
-    {"title": "Verification", "blurb": "Pharmacist confirms what was read", "module": "Modules 5 and 6", "status": "planned"},
+    {"title": "Upload and OCR", "blurb": "Read the prescription image", "module": "Modules 4 and 5", "status": "available"},
+    {"title": "Verification", "blurb": "Pharmacist confirms what was read", "module": "Module 6", "status": "next"},
     {"title": "Safety check", "blurb": "Interactions, duplicates, allergies", "module": "Module 7", "status": "planned"},
     {"title": "Comparison and report", "blurb": "Changes since last time, as PDF", "module": "Modules 9 and 10", "status": "planned"},
     {"title": "Clinician review", "blurb": "The doctor decides", "module": "Module 10", "status": "planned"},
@@ -45,6 +48,7 @@ def index():
         "SELECT id, code, name, age, sex, hba1c, egfr FROM patients ORDER BY id DESC LIMIT 5"
     ).fetchall()
     available = sum(1 for step in WORKFLOW if step["status"] == "available")
+    next_step = next((step["title"] for step in WORKFLOW if step["status"] == "next"), None)
     return render_template(
         "main/dashboard.html",
         greeting=_greeting(),
@@ -53,4 +57,5 @@ def index():
         steps=WORKFLOW,
         status_label=STATUS_LABEL,
         available=available,
+        next_step=next_step,
     )

@@ -7,7 +7,7 @@
     <h1>{{ greeting }}, {{ g.user.full_name }}</h1>
     <p class="sub">
       {% if g.user.role == 'doctor' %}Add patients and keep their history, labs and allergies up to date.
-      {% else %}Review patient records before dispensing. Prescription upload arrives in Module 4.{% endif %}
+      {% else %}Review patient records before dispensing. Upload a prescription from a patient's page to have it read.{% endif %}
     </p>
   </div>
   {% if g.user.role == 'doctor' %}
@@ -18,7 +18,7 @@
 <section class="sheet" aria-labelledby="wf-title">
   <div class="sheet-head">
     <h2 id="wf-title">Prescription workflow</h2>
-    <p class="muted">{{ available }} of {{ steps|length }} steps available. Upload and OCR is next.</p>
+    <p class="muted">{{ available }} of {{ steps|length }} steps available. {{ next_step }} is next.</p>
   </div>
   <ol class="blister">
     {% for s in steps %}

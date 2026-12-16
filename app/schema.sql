@@ -91,3 +91,60 @@ CREATE TABLE IF NOT EXISTS patient_allergies (
     reaction   TEXT,
     UNIQUE (patient_id, allergen)
 );
+
+-- ---------------------------------------------------------------- prescriptions (Modules 4 and 5)
+-- Existing databases pick these tables up with: flask --app run init-db
+
+CREATE TABLE IF NOT EXISTS prescriptions (
+    id            INTEGER PRIMARY KEY AUTOINCREMENT,
+    patient_id    INTEGER NOT NULL REFERENCES patients (id) ON DELETE CASCADE,
+    file_token    TEXT NOT NULL UNIQUE,   -- page images are stored as <token>-<page>.png
+    original_name TEXT NOT NULL,
+    page_count    INTEGER NOT NULL DEFAULT 1,
+    status        TEXT NOT NULL DEFAULT 'uploaded'
+                  CHECK (status IN ('uploaded', 'read', 'failed', 'verified')),
+    ocr_engine    TEXT,
+    ocr_seconds   REAL,
+    error         TEXT,
+    uploaded_by   INTEGER REFERENCES users (id),
+    uploaded_at   TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_prescriptions_patient ON prescriptions (patient_id);
+
+-- Every line the OCR engine read, kept so a person can compare it with the image.
+CREATE TABLE IF NOT EXISTS ocr_lines (
+    id              INTEGER PRIMARY KEY AUTOINCREMENT,
+    prescription_id INTEGER NOT NULL REFERENCES prescriptions (id) ON DELETE CASCADE,
+    page            INTEGER NOT NULL DEFAULT 1,
+    line_no         INTEGER NOT NULL,
+    text            TEXT NOT NULL,
+    confidence      REAL            -- 0 to 100
+);
+CREATE INDEX IF NOT EXISTS idx_ocr_lines_rx ON ocr_lines (prescription_id);
+
+-- One row per medicine found on the prescription.
+CREATE TABLE IF NOT EXISTS prescription_items (
+    id              INTEGER PRIMARY KEY AUTOINCREMENT,
+    prescription_id INTEGER NOT NULL REFERENCES prescriptions (id) ON DELETE CASCADE,
+    ocr_line_id     INTEGER REFERENCES ocr_lines (id) ON DELETE SET NULL,
+    raw_text        TEXT NOT NULL,
+    form            TEXT,           -- Tablet, Capsule, Injection ...
+    name_text       TEXT,           -- the medicine name as read
+    matched_name    TEXT,           -- the brand or generic it was matched to
+    matched_kind    TEXT,           -- brand or generic
+    match_score     INTEGER,
+    match_exact     INTEGER NOT NULL DEFAULT 0,
+    dose            TEXT,
+    frequency       TEXT,
+    duration        TEXT,
+    ocr_confidence  REAL,
+    verified        INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX IF NOT EXISTS idx_items_rx ON prescription_items (prescription_id);
+
+-- The active ingredients behind each item (a combination brand has several).
+CREATE TABLE IF NOT EXISTS prescription_item_drugs (
+    item_id INTEGER NOT NULL REFERENCES prescription_items (id) ON DELETE CASCADE,
+    drug_id INTEGER NOT NULL REFERENCES drugs (id),
+    PRIMARY KEY (item_id, drug_id)
+);

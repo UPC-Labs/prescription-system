@@ -81,9 +81,18 @@ def detail(patient_id):
         {"id": r["id"], "allergen": r["allergen"], "reaction": r["reaction"], "rules": allergies.resolve(conn, r["allergen"])}
         for r in rows
     ]
+    prescriptions = conn.execute(
+        """
+        SELECT r.id, r.status, r.original_name, r.uploaded_at, r.page_count,
+               (SELECT COUNT(*) FROM prescription_items i WHERE i.prescription_id = r.id) AS item_count
+          FROM prescriptions r WHERE r.patient_id = ? ORDER BY r.id DESC
+        """,
+        (patient_id,),
+    ).fetchall()
     return render_template(
         "patients/detail.html",
         p=patient,
+        prescriptions=prescriptions,
         allergies=allergy_items,
         known_terms=allergies.known_terms(conn),
         bmi=patient_form.bmi(patient["weight_kg"], patient["height_cm"]),

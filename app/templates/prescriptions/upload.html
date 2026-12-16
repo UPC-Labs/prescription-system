@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon, caps %}
+{% block title %}Upload prescription{% endblock %}
+{% block content %}
+<a class="crumb" href="{{ url_for('patients.detail', patient_id=p.id) }}">{{ icon('arrow-left', 16) }} {{ p.name }}</a>
+<header class="page-head">
+  <div>
+    <h1>Upload a prescription</h1>
+    <p class="sub">For <strong>{{ p.name }}</strong> <span class="code code--inline">{{ p.code }}</span>. The text is read automatically and you check it next.</p>
+  </div>
+</header>
+
+<div class="detail-grid">
+  <div class="detail-main">
+    <section class="sheet" aria-labelledby="up-title">
+      <div class="sheet-head"><h2 id="up-title">Choose a file</h2></div>
+      <form class="sheet-body upload-form" method="post" enctype="multipart/form-data" data-busy-form>
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <div class="field{% if error %} has-error{% endif %}">
+          <label for="prescription">Prescription photo or PDF</label>
+          <div class="input input--file">
+            <input id="prescription" name="prescription" type="file" accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf" required{% if error %} aria-invalid="true" aria-describedby="up-error"{% endif %}>
+          </div>
+          <p class="hint">JPG, PNG or PDF, up to 16 MB and 5 pages. A flat, well-lit photo reads best.</p>
+          {% if error %}<p class="error" id="up-error">{{ error }}</p>{% endif %}
+        </div>
+        <button class="btn btn--primary" type="submit" data-busy-text="Reading, this can take a minute">{{ icon('upload', 16) }} Upload and read</button>
+      </form>
+    </section>
+  </div>
+  <aside class="detail-side">
+    <section class="sheet">
+      <div class="sheet-head"><h2>Recorded allergies</h2></div>
+      <div class="sheet-body">
+        {% if allergies %}<span class="tags">{% for a in allergies %}<span class="tag">{{ a.allergen }}</span>{% endfor %}</span>
+        {% else %}<p class="muted">None recorded.</p>{% endif %}
+      </div>
+    </section>
+    <section class="sheet">
+      <div class="sheet-head"><h2>Privacy</h2></div>
+      <div class="sheet-body"><p class="muted">Only the page images are stored on this computer. The original file is not kept. Use synthetic prescriptions while this is a prototype.</p></div>
+    </section>
+  </aside>
+</div>
+{% endblock %}

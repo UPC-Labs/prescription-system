@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon, caps %}
+{% block title %}Prescription {{ rx.id }}{% endblock %}
+{% block content %}
+<a class="crumb" href="{{ url_for('patients.detail', patient_id=p.id) }}#prescriptions">{{ icon('arrow-left', 16) }} {{ p.name }}</a>
+<header class="page-head">
+  <div>
+    <h1>Prescription for {{ p.name }}</h1>
+    <p class="sub">
+      <span class="code code--inline">{{ p.code }}</span> {{ rx.original_name }}, uploaded {{ rx.uploaded_at[:16] }}{% if rx.uploaded_by_name %} by {{ rx.uploaded_by_name }}{% endif %}
+    </p>
+  </div>
+  <div class="head-actions">
+    {% if rx.status != 'verified' %}
+    <form method="post" action="{{ url_for('prescriptions.reread', rx_id=rx.id) }}" data-busy-form>
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <button class="btn" type="submit" data-busy-text="Reading">Read again</button>
+    </form>
+    {% endif %}
+    <form method="post" action="{{ url_for('prescriptions.delete', rx_id=rx.id) }}" data-confirm="Delete this prescription and its images?">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <button class="btn btn--ghost btn--danger" type="submit">{{ icon('trash', 16) }} Delete</button>
+    </form>
+  </div>
+</header>
+
+<div class="rx-layout">
+  <section class="sheet rx-pages" aria-labelledby="img-title">
+    <div class="sheet-head"><h2 id="img-title">Original</h2><p class="muted">{{ rx.page_count }} page{{ '' if rx.page_count == 1 else 's' }}</p></div>
+    <div class="sheet-body">
+      {% for n in range(1, rx.page_count + 1) %}
+      <a href="{{ url_for('prescriptions.page_image', rx_id=rx.id, page=n) }}" target="_blank" rel="noopener">
+        <img src="{{ url_for('prescriptions.page_image', rx_id=rx.id, page=n) }}" alt="Prescription page {{ n }}" loading="lazy">
+      </a>
+      {% endfor %}
+    </div>
+  </section>
+
+  <div class="rx-read">
+    {% if rx.status == 'failed' %}
+    <section class="sheet" role="alert">
+      <div class="sheet-head"><h2>Could not read this file</h2></div>
+      <div class="sheet-body"><p>{{ rx.error }}</p></div>
+    </section>
+    {% else %}
+    <section class="sheet" aria-labelledby="med-title">
+      <div class="sheet-head">
+        <h2 id="med-title">Medicines read</h2>
+        <p class="muted">{{ items|length }} found{% if rx.ocr_engine %} with {{ rx.ocr_engine }} in {{ rx.ocr_seconds|num }} s{% endif %}</p>
+      </div>
+      {% if items %}
+      <div class="table-wrap">
+        <table class="table table--rx">
+          <thead><tr><th>Medicine</th><th>Dose</th><th>How often</th><th>For</th></tr></thead>
+          <tbody>
+            {% for i in items %}
+            <tr>
+              <td>
+                <strong>{{ i.matched_name or i.name_text or 'Unreadable' }}</strong>
+                {% if i.form %}<span class="muted"> {{ i.form|lower }}</span>{% endif %}
+                {% if i.ingredients %}<div class="muted small">{% for g_ in i.ingredients %}{{ g_.generic_name }}{% if not loop.last %} + {% endif %}{% endfor %}</div>{% endif %}
+              <div class="checks">
+                {% if i.matched_name is none %}{{ caps('major', 'No match') }}
+                {% elif i.match_exact %}{{ caps('good', 'Exact match') }}
+                {% else %}{{ caps('moderate', 'Check name (' ~ i.match_score ~ ')') }}{% endif %}
+                {% if i.ocr_confidence is not none and i.ocr_confidence < low %}{{ caps('moderate', 'Blurry text') }}{% endif %}
+                {% if not i.dose or not i.frequency %}{{ caps('minor', 'Missing details') }}{% endif %}
+              </div>
+                <div class="rawline">Read as: {{ i.raw_text }}</div>
+              </td>
+              <td class="num">{{ i.dose or '—' }}</td>
+              <td>{% if i.frequency %}<span class="num">{{ i.frequency }}</span><div class="muted small">{{ i.frequency|freq_label }}</div>{% else %}—{% endif %}</td>
+              <td class="num">{{ i.duration or '—' }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="sheet-body"><p class="muted">No medicines were found. Open the lines below to see what was read, or try a clearer photo.</p></div>
+      {% endif %}
+      <div class="sheet-body rx-note">
+        <p class="muted">These results are a first reading by software. A pharmacist confirms each line in the next step (Module 6). Names that are not an exact match are never accepted automatically, because look-alike names such as glipizide and glimepiride are easy to mix up.</p>
+      </div>
+    </section>
+
+    <section class="sheet" aria-labelledby="lines-title">
+      <details>
+        <summary class="sheet-head"><h2 id="lines-title">All text that was read ({{ lines|length }} lines)</h2></summary>
+        <ol class="ocr-lines">
+          {% for l in lines %}
+          <li class="{{ 'is-med' if l.used else '' }}">
+            <span class="ocr-text">{{ l.text }}</span>
+            <span class="muted small">{% if l.used %}medicine, {% endif %}{{ (l.confidence or 0)|round|int }}% sure{% if l.page > 1 %}, page {{ l.page }}{% endif %}</span>
+          </li>
+          {% else %}
+          <li class="muted">Nothing was read.</li>
+          {% endfor %}
+        </ol>
+      </details>
+    </section>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -13,6 +13,10 @@ DATA_DIR = Path(__file__).resolve().parent.parent / "data"
 
 # Children first, so foreign keys never block a reset.
 DROP_ORDER = (
+    "prescription_item_drugs",
+    "prescription_items",
+    "ocr_lines",
+    "prescriptions",
     "patient_allergies",
     "patients",
     "interactions",
@@ -102,7 +106,17 @@ def setup_command():
     click.echo("Start the app with:  python run.py")
 
 
+@click.command("make-samples")
+@click.option("--folder", default="samples", show_default=True)
+def make_samples_command(folder):
+    """Draw synthetic prescription images to try the upload with."""
+    from .services import sample_rx
+
+    for path in sample_rx.make_samples(folder):
+        click.echo(f"Wrote {path}")
+
+
 def init_app(app):
     app.teardown_appcontext(close_db)
-    for command in (init_db_command, seed_drugs_command, create_user_command, setup_command):
+    for command in (init_db_command, seed_drugs_command, create_user_command, setup_command, make_samples_command):
         app.cli.add_command(command)
